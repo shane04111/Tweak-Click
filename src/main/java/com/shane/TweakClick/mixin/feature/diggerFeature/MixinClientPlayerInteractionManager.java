@@ -26,6 +26,7 @@ package com.shane.TweakClick.mixin.feature.diggerFeature;
 
 
 import com.shane.TweakClick.config.FeatureToggleExtended;
+import com.shane.TweakClick.tweak.OneBlockModeTweaks;
 import com.shane.TweakClick.tweak.PlacementTweaks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -34,6 +35,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -41,16 +43,26 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MultiPlayerGameMode.class)
 public class MixinClientPlayerInteractionManager {
+    @Shadow
+    private int destroyDelay;
+
     @Inject(method = "continueDestroyBlock", at = @At(value = "HEAD"), cancellable = true)
-    private void flatDigger1(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> cir) {
-        if (shouldCancelBreaking(pos) || PlacementTweaks.isPositionDisallowedByPerimeterOutlineList(pos)) {
+    private void tweakclick$flatDigger(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> cir) {
+        if (shouldCancelBreaking(pos) || shouldBlockCanBreaking(pos) || OneBlockModeTweaks.isLimitReached()) {
             cir.setReturnValue(true);
         }
     }
 
+    @Inject(method = "destroyBlock", at = @At("RETURN"))
+    private void tweakclick$onBlockDestroyed(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValue() && FeatureToggleExtended.SINGLE_BREAK.getBooleanValue()) {
+            OneBlockModeTweaks.onBlockDestroyed();
+        }
+    }
+
     @Inject(method = "startDestroyBlock", at = @At("HEAD"), cancellable = true)
-    private void handleBreakingRestriction1(BlockPos pos, Direction side, CallbackInfoReturnable<Boolean> cir) {
-        if (shouldCancelBreaking(pos) || PlacementTweaks.isPositionDisallowedByPerimeterOutlineList(pos)) {
+    private void tweakclick$handleBreakingRestriction(BlockPos pos, Direction side, CallbackInfoReturnable<Boolean> cir) {
+        if (shouldCancelBreaking(pos) || shouldBlockCanBreaking(pos) || OneBlockModeTweaks.shouldBlockBreaking()) {
             cir.setReturnValue(false);
         }
     }
@@ -59,11 +71,11 @@ public class MixinClientPlayerInteractionManager {
     private boolean shouldCancelBreaking(BlockPos pos) {
         ClientLevel world = Minecraft.getInstance().level;
         LocalPlayer player = Minecraft.getInstance().player;
-        if (world == null && player == null) {
-            return false;
-        }
+        if (world == null && player == null) return false;
         assert player != null;
         boolean isSneaking = player.isShiftKeyDown();
+        boolean noDigger = FeatureToggleExtended.NO_DIGGER.getBooleanValue() && !isSneaking;
+        if (FeatureToggleExtended.TOTAL_NO_DIGGER.getBooleanValue() || noDigger) return true;
 
         //#if MC >= 11700
         int playerX = player.getBlockX();
@@ -85,5 +97,14 @@ public class MixinClientPlayerInteractionManager {
         boolean verticalDigger = FeatureToggleExtended.VERTICAL_DIGGER.getBooleanValue() && isSneaking && (pos.getX() != playerX || pos.getZ() != playerZ);
 
         return diggerX || diggerZ || flatDigger || verticalDigger;
+    }
+
+    @Unique
+    private boolean shouldBlockCanBreaking(BlockPos pos) {
+        boolean will = PlacementTweaks.isPositionDisallowedByPerimeterOutlineList(pos);
+        boolean black = PlacementTweaks.isDisableBreakBlock(pos);
+        boolean scaffolding = PlacementTweaks.isScaffolding(pos);
+
+        return will || black || scaffolding;
     }
 }
