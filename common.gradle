@@ -94,12 +94,14 @@ JavaVersion MIXIN_COMPATIBILITY_LEVEL = JAVA_COMPATIBILITY
 
 loom {
     runConfigs.configureEach {
-        runDir '../../run'
-        vmArgs '-Dmixin.debug.export=true'
+//        runDir '../../run'
+//        vmArgs '-Dmixin.debug.export=true'
+        vmArgs '-XX:+UseG1GC', '-XX:MaxGCPauseMillis=20'
     }
     runConfigs.client {
         // to make sure it generates all "Minecraft Client (:subproject_name)" applications
         ideConfigGenerated = true
+        runDir("../../run")
     }
     runs {
         clientMixinAudit {
