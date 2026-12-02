@@ -47,6 +47,11 @@ public enum FeatureToggleExtended implements IHotkeyTogglable, IConfigNotifiable
     VERTICAL_DIGGER("verticalDigger"),
     DIGGER_X("diggerX"),
     DIGGER_Z("diggerZ"),
+    SINGLE_BREAK("singleBreak"),
+    NO_DIGGER("noDigger"),
+    TOTAL_NO_DIGGER("totalNoDigger"),
+    DISABLE_BREAK_BLOCK("disableBreakBlock"),
+    DISABLE_BREAK_SCAFFOLDING("disableBreakScaffolding"),
     REMOVE_BREAKING_COOLDOWN("removeCooldown"),
     USE_ITEM_DO_NOT_EAT("useItemDoNotEat"),
     ;
@@ -69,7 +74,11 @@ public enum FeatureToggleExtended implements IHotkeyTogglable, IConfigNotifiable
     private IValueChangeCallback<IConfigBoolean> callback;
 
     FeatureToggleExtended(String name) {
-        this(name, false, false, "", name + ".comment");
+        this(name, "");
+    }
+
+    FeatureToggleExtended(String name, String key) {
+        this(name, false, false, key, name + ".comment");
     }
 
     FeatureToggleExtended(String name, boolean defaultValue, boolean singlePlayer, String defaultHotkey, String comment) {
@@ -79,6 +88,7 @@ public enum FeatureToggleExtended implements IHotkeyTogglable, IConfigNotifiable
     FeatureToggleExtended(String name, boolean defaultValue, boolean singlePlayer, String defaultHotkey, KeybindSettings settings, String comment) {
         this(name, defaultValue, singlePlayer, defaultHotkey, settings, comment, StringUtils.splitCamelCase(name.substring(5)));
     }
+
     //#if MC <= 12100
     FeatureToggleExtended(String name, boolean defaultValue, boolean singlePlayer, String defaultHotkey, KeybindSettings settings, String comment, String prettyName) {
         this.name = name;
@@ -225,11 +235,6 @@ public enum FeatureToggleExtended implements IHotkeyTogglable, IConfigNotifiable
     }
 
     @Override
-    public boolean getDefaultBooleanValue() {
-        return this.defaultValueBoolean;
-    }
-
-    @Override
     public void setBooleanValue(boolean value) {
         boolean oldValue = this.valueBoolean;
         this.valueBoolean = value;
@@ -237,6 +242,11 @@ public enum FeatureToggleExtended implements IHotkeyTogglable, IConfigNotifiable
         if (oldValue != this.valueBoolean) {
             this.onValueChanged();
         }
+    }
+
+    @Override
+    public boolean getDefaultBooleanValue() {
+        return this.defaultValueBoolean;
     }
 
     @Override
@@ -271,6 +281,7 @@ public enum FeatureToggleExtended implements IHotkeyTogglable, IConfigNotifiable
             Logger().warn("Failed to set config value for '{}' from the JSON element '{}'", this.getName(), element, e);
         }
     }
+
     private Logger Logger() {
         //#if MC <= 12104
         return Tweakeroo.logger;

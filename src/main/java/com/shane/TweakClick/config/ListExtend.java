@@ -30,7 +30,13 @@ import fi.dy.masa.malilib.config.options.ConfigStringList;
 
 public class ListExtend {
     public static final ConfigStringList PERIMETER_OUTLINE_BLOCKS_LIST = StringList("perimeterOutlineBlocks");
-    public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(PERIMETER_OUTLINE_BLOCKS_LIST);
+    public static final ConfigStringList BREAK_BLOCK_BLACK_LIST = StringList("breakBlockBlackList");
+    public static final ConfigStringList BREAK_SCAFFOLDING_WHITE_LIST = StringList("breakScaffoldingWhiteList");
+    public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
+        PERIMETER_OUTLINE_BLOCKS_LIST,
+        BREAK_BLOCK_BLACK_LIST,
+        BREAK_SCAFFOLDING_WHITE_LIST
+    );
 
     private static ConfigStringList StringList(String name) {
         return new ConfigStringList(name, ImmutableList.of(), name + ".comment");
