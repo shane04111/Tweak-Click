@@ -7,7 +7,7 @@
     "feature.onlyMoveHoldAttack.MixinMinecraftClient",
     "feature.removeBreakCooldown.MixinClientPlayerInteractionManager",
     "feature.useItemDoNotEat.MixinClientPlayerInteractionManager",
-    "tweakeroo.MixinCallbacks",
+    "feature.oneBlockMode.MixinMinecraftClient",
     "tweakeroo.MixinConfigGeneric",
     "tweakeroo.MixinConfigList",
     "tweakeroo.MixinConfigs",

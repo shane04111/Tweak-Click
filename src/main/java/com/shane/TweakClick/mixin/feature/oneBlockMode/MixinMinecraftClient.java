@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2025 Shane0411
+ * Copyright (c) 2026 Shane0411
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -22,22 +22,21 @@
  * SOFTWARE.
  */
 
-package com.shane.TweakClick.mixin.tweakeroo;
+package com.shane.TweakClick.mixin.feature.oneBlockMode;
 
-import com.shane.TweakClick.config.ListExtend;
-import com.shane.TweakClick.tweak.PlacementTweaks;
+import com.shane.TweakClick.tweak.OneBlockModeTweaks;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Pseudo
-@Mixin(value = fi.dy.masa.tweakeroo.config.Callbacks.class, remap = false)
-public abstract class MixinCallbacks {
-    @Inject(method = "init", at = @At("RETURN"))
-    private static void init(Minecraft mc, CallbackInfo ci) {
-        ListExtend.PERIMETER_OUTLINE_BLOCKS_LIST.setValueChangeCallback((cfg) -> PlacementTweaks.setPerimeterOutlineBlocks(cfg.getStrings()));
+@Mixin(Minecraft.class)
+public class MixinMinecraftClient {
+    @Inject(method = "handleKeybinds", at = @At("HEAD"))
+    private void tweakclick$tickOneBlockMode(CallbackInfo ci) {
+        Minecraft mc = (Minecraft) (Object) this;
+        if (mc.player == null) return;
+        OneBlockModeTweaks.update(mc.options.keyAttack.isDown());
     }
 }
