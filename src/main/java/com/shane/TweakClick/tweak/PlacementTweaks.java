@@ -25,61 +25,87 @@
 package com.shane.TweakClick.tweak;
 
 import com.shane.TweakClick.config.FeatureToggleExtended;
-import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.Nullable;
+import com.shane.TweakClick.config.ListExtend;
+import fi.dy.masa.malilib.config.options.ConfigStringList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-//#if MC <= 11802
-import net.minecraft.core.Registry;
-//#else
-//$$ import net.minecraft.core.registries.BuiltInRegistries;
-//#endif
-
-import java.util.ArrayList;
-import java.util.List;
-
 public class PlacementTweaks {
-    public static final ArrayList<Block> PERIMETER_OUTLINE_BLOCKS = new ArrayList<>();
 
     public static boolean isPositionDisallowedByPerimeterOutlineList(BlockPos pos) {
-        boolean restrictionEnabled = FeatureToggleExtended.PERIMETER_WALL_DIGGER.getBooleanValue();
-
-        if (!restrictionEnabled) return false;
-
+        if (!FeatureToggleExtended.PERIMETER_WALL_DIGGER.getBooleanValue()) return false;
         ClientLevel world = Minecraft.getInstance().level;
-        return world != null && PERIMETER_OUTLINE_BLOCKS.contains(world.getBlockState(world.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, pos).below()).getBlock());
+        return world != null && isBlockInConfigList(
+            world.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, pos).below(),
+            ListExtend.PERIMETER_OUTLINE_BLOCKS_LIST
+        );
     }
 
-    public static void setPerimeterOutlineBlocks(List<String> blocks) {
-        PERIMETER_OUTLINE_BLOCKS.clear();
-
-        for (String str : blocks) {
-            Block block = getBlockFromName(str);
-
-            if (block != null) PERIMETER_OUTLINE_BLOCKS.add(block);
-        }
+    public static boolean isDisableBreakBlock(BlockPos pos) {
+        if (!FeatureToggleExtended.DISABLE_BREAK_BLOCK.getBooleanValue()) return false;
+        return isBlockInConfigList(pos, ListExtend.BREAK_BLOCK_BLACK_LIST);
     }
 
-    @Nullable
-    private static Block getBlockFromName(String name) {
-        try {
-            //#if MC <= 12100
-            ResourceLocation identifier = new ResourceLocation(name);
-            //#else
-            //$$ ResourceLocation identifier = ResourceLocation.parse(name);
-            //#endif
+    public static boolean isScaffolding(BlockPos pos) {
+        if (!FeatureToggleExtended.DISABLE_BREAK_SCAFFOLDING.getBooleanValue()) return false;
+        Level level = Minecraft.getInstance().level;
+        Player player = Minecraft.getInstance().player;
+        if (level == null || player == null) return false;
+        //#if MC <= 11502
+        //$$ boolean isScaffolding = level.getBlockState(pos).getBlock() == Blocks.SCAFFOLDING;
+        //#else
+        boolean isScaffolding = level.getBlockState(pos).is(Blocks.SCAFFOLDING);
+        //#endif
+        if (!isScaffolding) return false;
+        //#if MC >= 11903
+        //$$ String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM
+        //$$     .getKey(player.getMainHandItem().getItem())
+        //$$     .toString();
+        //#else
+        String itemId = net.minecraft.core.Registry.ITEM
+            .getKey(player.getMainHandItem().getItem())
+            .toString();
+        //#endif
+        //#if MC <=12101
+        String itemName = player.getMainHandItem().getItem().getDescription().getString();
+        //#else
+        //$$String itemName = player.getMainHandItem().getItem().getDescriptionId();
+        //#endif
+        return ListExtend.BREAK_SCAFFOLDING_WHITE_LIST
+            .getStrings()
+            .stream()
+            .noneMatch(s -> itemId.contains(s) || itemName.contains(s));
+    }
 
-            //#if MC <= 11802
-            return Registry.BLOCK.getOptional(identifier).orElse(null);
-            //#else
-            //$$ return BuiltInRegistries.BLOCK.getOptional(identifier).orElse(null);
-            //#endif
-        } catch (Exception e) {
-            return null;
-        }
+    private static boolean isBlockInConfigList(BlockPos pos, ConfigStringList list) {
+        Level level = Minecraft.getInstance().level;
+        Player player = Minecraft.getInstance().player;
+        if (level == null || player == null) return false;
+        //#if MC >= 11903
+        //$$ String blockId = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+        //$$    .getKey(level.getBlockState(pos).getBlock())
+        //$$    .toString();
+        //#else
+        String blockId = net.minecraft.core.Registry.BLOCK
+            .getKey(level.getBlockState(pos).getBlock())
+            .toString();
+        //#endif
+
+        String blockName = level.getBlockState(pos).getBlock().getName().getString().toLowerCase();
+        return list.getStrings().stream().anyMatch(s -> {
+            String q = s.trim().toLowerCase();
+            if (q.isEmpty()) return false;
+            if (q.startsWith("=")) {
+                String exact = q.substring(1).trim();
+                if (exact.isEmpty()) return false;
+                return blockId.equals(exact) || blockId.equals("minecraft:" + exact);
+            }
+            return blockId.contains(q) || blockName.contains(q);
+        });
     }
 }

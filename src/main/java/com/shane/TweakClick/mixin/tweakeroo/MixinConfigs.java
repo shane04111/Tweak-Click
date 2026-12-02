@@ -26,8 +26,6 @@ package com.shane.TweakClick.mixin.tweakeroo;
 
 import com.google.common.collect.ImmutableList;
 import com.shane.TweakClick.config.FeatureToggleExtended;
-import com.shane.TweakClick.config.ListExtend;
-import com.shane.TweakClick.tweak.PlacementTweaks;
 import fi.dy.masa.malilib.config.IHotkeyTogglable;
 import fi.dy.masa.tweakeroo.config.Configs;
 import fi.dy.masa.tweakeroo.config.FeatureToggle;
@@ -35,9 +33,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Arrays;
 import java.util.List;
@@ -48,10 +44,10 @@ import java.util.List;
 public class MixinConfigs {
     @Unique
     private static final ImmutableList<IHotkeyTogglable> FEATURE_OPTIONS = new ImmutableList
-            .Builder<IHotkeyTogglable>()
-            .addAll(Arrays.asList(FeatureToggleExtended.values()))
-            .addAll(Arrays.asList(FeatureToggle.values()))
-            .build();
+        .Builder<IHotkeyTogglable>()
+        .addAll(Arrays.asList(FeatureToggleExtended.values()))
+        .addAll(Arrays.asList(FeatureToggle.values()))
+        .build();
 
     @ModifyArg(method = "loadFromFile", at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/config/ConfigUtils;readHotkeyToggleOptions(Lcom/google/gson/JsonObject;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V", ordinal = 1), index = 3)
     private static List<? extends IHotkeyTogglable> readFeatureOptions(List<? extends IHotkeyTogglable> options) {
@@ -61,10 +57,5 @@ public class MixinConfigs {
     @ModifyArg(method = "saveToFile", at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/config/ConfigUtils;writeHotkeyToggleOptions(Lcom/google/gson/JsonObject;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V", ordinal = 1), index = 3)
     private static List<? extends IHotkeyTogglable> writeFeatureOptions(List<? extends IHotkeyTogglable> options) {
         return FEATURE_OPTIONS;
-    }
-
-    @Inject(method = "loadFromFile", at = @At("RETURN"))
-    private static void setTweakLists(CallbackInfo ci) {
-        PlacementTweaks.setPerimeterOutlineBlocks(ListExtend.PERIMETER_OUTLINE_BLOCKS_LIST.getStrings());
     }
 }
