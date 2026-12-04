@@ -57,7 +57,6 @@ public class MixinMinecraftClient {
     private void onHoldEasyPlace(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
         //#if MC >= 260000
-        // 26.0+: the current screen moved from Minecraft.screen to Gui.screen()
         //$$ boolean noScreenOpen = mc.gui.screen() == null;
         //#else
         boolean noScreenOpen = this.screen == null;
