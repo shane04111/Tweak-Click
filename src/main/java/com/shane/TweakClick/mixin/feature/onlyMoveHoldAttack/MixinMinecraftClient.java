@@ -45,7 +45,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinMinecraftClient {
     @Shadow
     protected int missTime;
-    //#if MC < 260000
+    //#if MC < 260200
     @Shadow
     public Screen screen;
     //#endif
@@ -56,7 +56,7 @@ public class MixinMinecraftClient {
     @Inject(method = "handleKeybinds", at = @At("HEAD"))
     private void onHoldEasyPlace(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
-        //#if MC >= 260000
+        //#if MC >= 260200
         //$$ boolean noScreenOpen = mc.gui.screen() == null;
         //#else
         boolean noScreenOpen = this.screen == null;
