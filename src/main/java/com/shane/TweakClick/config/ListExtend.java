@@ -31,7 +31,7 @@ import fi.dy.masa.malilib.config.options.ConfigStringList;
 public class ListExtend {
     public static final ConfigStringList PERIMETER_OUTLINE_BLOCKS_LIST = StringList("perimeterOutlineBlocks");
     public static final ConfigStringList BREAK_BLOCK_BLACK_LIST = StringList("breakBlockBlackList");
-    public static final ConfigStringList BREAK_SCAFFOLDING_WHITE_LIST = StringList("breakScaffoldingWhiteList");
+    public static final ConfigStringList BREAK_SCAFFOLDING_WHITE_LIST = StringList("breakScaffoldingWhiteList", ImmutableList.of("minecraft:air"));
     public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
         PERIMETER_OUTLINE_BLOCKS_LIST,
         BREAK_BLOCK_BLACK_LIST,
@@ -39,6 +39,10 @@ public class ListExtend {
     );
 
     private static ConfigStringList StringList(String name) {
-        return new ConfigStringList(name, ImmutableList.of(), name + ".comment");
+        return StringList(name, ImmutableList.of());
+    }
+
+    private static ConfigStringList StringList(String name, ImmutableList<String> defaultValue) {
+        return new ConfigStringList(name, defaultValue, name + ".comment");
     }
 }

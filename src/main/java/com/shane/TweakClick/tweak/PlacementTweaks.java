@@ -65,21 +65,23 @@ public class PlacementTweaks {
         //#if MC >= 11903
         //$$ String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM
         //$$     .getKey(player.getMainHandItem().getItem())
-        //$$     .toString();
+        //$$     .toString().toLowerCase();
         //#else
         String itemId = net.minecraft.core.Registry.ITEM
             .getKey(player.getMainHandItem().getItem())
-            .toString();
+            .toString().toLowerCase();
         //#endif
         //#if MC <=12101
-        String itemName = player.getMainHandItem().getItem().getDescription().getString();
+        String itemName = player.getMainHandItem().getItem().getDescription().getString().toLowerCase();
         //#else
-        //$$String itemName = player.getMainHandItem().getItem().getDescriptionId();
+        //$$String itemName = player.getMainHandItem().getItem().getDescriptionId().toLowerCase();
         //#endif
-        return ListExtend.BREAK_SCAFFOLDING_WHITE_LIST
-            .getStrings()
-            .stream()
-            .noneMatch(s -> itemId.contains(s) || itemName.contains(s));
+        return ListExtend.BREAK_SCAFFOLDING_WHITE_LIST.getStrings().stream()
+            .noneMatch(s -> {
+                String q = s.trim().toLowerCase();
+                if (q.isEmpty()) return false;
+                return itemId.equalsIgnoreCase(q) || itemId.equalsIgnoreCase("minecraft:" + q) || itemName.equalsIgnoreCase(q);
+            });
     }
 
     private static boolean isBlockInConfigList(BlockPos pos, ConfigStringList list) {
