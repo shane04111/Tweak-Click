@@ -14,26 +14,20 @@ def fabric_subprojects = project.parent.subprojects.findAll({
     it.name != "fabricWrapper"
 })
 
-fabric_subprojects.collect {
-    evaluationDependsOn(":${it.name}")
+def bundleTaskPaths = fabric_subprojects.collect { p ->
+    ":${p.name}:" + ((p.ext.mcVersion as int) >= 260000 ? 'jar' : 'remapJar')
 }
 
 jar {
     // disable cache
     outputs.upToDateWhen { false }
 
-    dependsOn(fabric_subprojects.collect {
-        it.tasks.remapJar
-    })
+    dependsOn(bundleTaskPaths)
 
     doFirst {
         delete fileTree("build/tmp/submods/META-INF/jars")
         copy {
-            from {
-                fabric_subprojects.collect {
-                    it.remapJar.outputs.files
-                }
-            }
+            from(bundleTaskPaths.collect { rootProject.tasks.getByPath(it).outputs.files })
             into("build/tmp/submods/META-INF/jars")
         }
     }

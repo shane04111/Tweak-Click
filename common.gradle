@@ -1,9 +1,11 @@
+final int mcVersion = project.mcVersion
+final boolean unobfuscated = mcVersion >= 26_00_00
+
 apply plugin: 'maven-publish'
 apply plugin: 'com.github.hierynomus.license'
-apply plugin: 'fabric-loom'
+apply plugin: unobfuscated ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
 apply plugin: 'com.replaymod.preprocess'
 
-int mcVersion = project.mcVersion
 version("v${project.mod_version}")
 
 //preprocess {
@@ -45,43 +47,52 @@ def mod_dependencies = [
 
 // https://github.com/FabricMC/fabric-loader/issues/783
 configurations {
-    modRuntimeOnly.exclude group: 'net.fabricmc', module: 'fabric-loader'
+    if (!unobfuscated) {
+        modRuntimeOnly.exclude group: 'net.fabricmc', module: 'fabric-loader'
+    }
 }
 
 base.archivesName = "${project.archives_base_name}-mc${project.minecraft_version}"
 
 dependencies {
+def autoImplementation = { Object... args -> unobfuscated ? implementation(*args) : modImplementation(*args) }
+def autoCompileOnly    = { Object... args -> unobfuscated ? compileOnly(*args)    : modCompileOnly(*args) }
+
     // loom
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
 //    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-	mappings loom.layered() {
-		officialMojangMappings()
-		if (project.parchment_version.size() > 0) {
-			parchment("org.parchmentmc.data:parchment-${project.minecraft_version}:${project.parchment_version}@zip")
-		}
-	}
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    if (!unobfuscated) {
+        mappings loom.layered() {
+            officialMojangMappings()
+            if (project.parchment_version.size() > 0) {
+                parchment("org.parchmentmc.data:parchment-${project.minecraft_version}:${project.parchment_version}@zip")
+            }
+        }
+    }
 
     mod_dependencies.forEach { item ->
         def dependencyNotation = item[0]
         def activatedInRuntime = item[1]
         if (activatedInRuntime) {
-            modImplementation(dependencyNotation) {
+            autoImplementation(dependencyNotation) {
                 exclude group: 'com.github.sakura-ryoko', module: 'malilib'
+                exclude group: 'fi.dy.masa.malilib'
             }
         } else {
-            modCompileOnly(dependencyNotation) {
+            autoCompileOnly(dependencyNotation) {
                 exclude group: 'com.github.sakura-ryoko', module: 'malilib'
+                exclude group: 'fi.dy.masa.malilib'
             }
         }
     }
-    implementation project(':fabricWrapper')
 }
 
 def MIXIN_CONFIG_PATHS = ["${project.mod_id}.mixins.json"]
 String LANG_DIR = "assets/${project.mod_id}/lang"
 JavaVersion JAVA_COMPATIBILITY
-if (mcVersion >= 12005) {
+if (mcVersion >= 260000) {
+    JAVA_COMPATIBILITY = JavaVersion.VERSION_25
+} else if (mcVersion >= 12005) {
     JAVA_COMPATIBILITY = JavaVersion.VERSION_21
 } else if (mcVersion >= 11800) {
     JAVA_COMPATIBILITY = JavaVersion.VERSION_17

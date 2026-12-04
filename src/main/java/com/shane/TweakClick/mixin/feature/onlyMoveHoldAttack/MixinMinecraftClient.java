@@ -45,8 +45,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinMinecraftClient {
     @Shadow
     protected int missTime;
+    //#if MC < 260000
     @Shadow
     public Screen screen;
+    //#endif
     @Final
     @Shadow
     public Options options;
@@ -54,7 +56,13 @@ public class MixinMinecraftClient {
     @Inject(method = "handleKeybinds", at = @At("HEAD"))
     private void onHoldEasyPlace(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
-        if (this.screen == null && mc.player != null && FeatureToggleExtended.ONLY_SPRINT_HOLD_ATTACK.getBooleanValue() && FeatureToggle.TWEAK_TOOL_SWITCH.getBooleanValue()) {
+        //#if MC >= 260000
+        // 26.0+: the current screen moved from Minecraft.screen to Gui.screen()
+        //$$ boolean noScreenOpen = mc.gui.screen() == null;
+        //#else
+        boolean noScreenOpen = this.screen == null;
+        //#endif
+        if (noScreenOpen && mc.player != null && FeatureToggleExtended.ONLY_SPRINT_HOLD_ATTACK.getBooleanValue() && FeatureToggle.TWEAK_TOOL_SWITCH.getBooleanValue()) {
             LocalPlayer player = mc.player;
             if (this.missTime >= 10000) {
                 this.missTime = 0;
