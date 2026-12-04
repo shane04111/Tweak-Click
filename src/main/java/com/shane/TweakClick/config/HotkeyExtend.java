@@ -31,7 +31,6 @@ import fi.dy.masa.malilib.hotkeys.KeybindSettings;
 import java.util.List;
 
 public class HotkeyExtend {
-    public static final ConfigHotkey HOLD_EASY_PLACE_TOGGLE = InitialHotkey("holdEasyPlaceToggle");
     public static final ConfigHotkey BREAK_LIMIT_INCREASE = InitialHotkey("breakLimitIncrease");
     public static final ConfigHotkey BREAK_LIMIT_DECREASE = InitialHotkey("breakLimitDecrease");
 
