@@ -24,7 +24,8 @@
 
 package com.shane.TweakClick.mixin.feature.oneBlockMode;
 
-import com.shane.TweakClick.tweak.OneBlockModeTweaks;
+import com.shane.TweakClick.tweak.BreakLimitTweaks;
+import com.shane.TweakClick.tweak.SingleBreakTweaks;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -34,9 +35,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Minecraft.class)
 public class MixinMinecraftClient {
     @Inject(method = "handleKeybinds", at = @At("HEAD"))
-    private void tweakclick$tickOneBlockMode(CallbackInfo ci) {
+    private void tweakclick$tickBreaker(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
         if (mc.player == null) return;
-        OneBlockModeTweaks.update(mc.options.keyAttack.isDown());
+        boolean isAttack = mc.options.keyAttack.isDown();
+        SingleBreakTweaks.update(isAttack);
+        BreakLimitTweaks.update(isAttack);
     }
 }

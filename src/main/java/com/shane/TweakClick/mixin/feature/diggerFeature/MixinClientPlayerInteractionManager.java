@@ -26,8 +26,9 @@ package com.shane.TweakClick.mixin.feature.diggerFeature;
 
 
 import com.shane.TweakClick.config.FeatureToggleExtended;
-import com.shane.TweakClick.tweak.OneBlockModeTweaks;
+import com.shane.TweakClick.tweak.BreakLimitTweaks;
 import com.shane.TweakClick.tweak.PlacementTweaks;
+import com.shane.TweakClick.tweak.SingleBreakTweaks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -35,7 +36,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -43,32 +43,33 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MultiPlayerGameMode.class)
 public class MixinClientPlayerInteractionManager {
-    @Shadow
-    private int destroyDelay;
-
     @Inject(method = "continueDestroyBlock", at = @At(value = "HEAD"), cancellable = true)
-    private void tweakclick$flatDigger(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> cir) {
-        if (shouldCancelBreaking(pos) || shouldBlockCanBreaking(pos) || OneBlockModeTweaks.isLimitReached()) {
+    private void flatDigger1(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> cir) {
+        if (isDiggerRestricted(pos) || isBlockTypeRestricted(pos)) {
             cir.setReturnValue(true);
         }
-    }
-
-    @Inject(method = "destroyBlock", at = @At("RETURN"))
-    private void tweakclick$onBlockDestroyed(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValue() && FeatureToggleExtended.SINGLE_BREAK.getBooleanValue()) {
-            OneBlockModeTweaks.onBlockDestroyed();
+        if (isBreakQuotaExhausted()) {
+            cir.setReturnValue(false);
         }
     }
 
     @Inject(method = "startDestroyBlock", at = @At("HEAD"), cancellable = true)
     private void tweakclick$handleBreakingRestriction(BlockPos pos, Direction side, CallbackInfoReturnable<Boolean> cir) {
-        if (shouldCancelBreaking(pos) || shouldBlockCanBreaking(pos) || OneBlockModeTweaks.shouldBlockBreaking()) {
+        if (isDiggerRestricted(pos) || isBlockTypeRestricted(pos) || isBreakQuotaExhausted()) {
             cir.setReturnValue(false);
         }
     }
 
+    @Inject(method = "destroyBlock", at = @At("RETURN"))
+    private void tweakclick$onBlockDestroyed(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValue()) {
+            if (FeatureToggleExtended.SINGLE_BREAK.getBooleanValue()) SingleBreakTweaks.onBlockDestroyed();
+            if (FeatureToggleExtended.BREAK_LIMIT.getBooleanValue()) BreakLimitTweaks.onBlockDestroyed();
+        }
+    }
+
     @Unique
-    private boolean shouldCancelBreaking(BlockPos pos) {
+    private boolean isDiggerRestricted(BlockPos pos) {
         ClientLevel world = Minecraft.getInstance().level;
         LocalPlayer player = Minecraft.getInstance().player;
         if (world == null && player == null) return false;
@@ -100,11 +101,16 @@ public class MixinClientPlayerInteractionManager {
     }
 
     @Unique
-    private boolean shouldBlockCanBreaking(BlockPos pos) {
+    private boolean isBlockTypeRestricted(BlockPos pos) {
         boolean will = PlacementTweaks.isPositionDisallowedByPerimeterOutlineList(pos);
         boolean black = PlacementTweaks.isDisableBreakBlock(pos);
         boolean scaffolding = PlacementTweaks.isScaffolding(pos);
 
         return will || black || scaffolding;
+    }
+
+    @Unique
+    private boolean isBreakQuotaExhausted() {
+        return SingleBreakTweaks.shouldBlockBreaking() || BreakLimitTweaks.shouldBlockBreaking();
     }
 }

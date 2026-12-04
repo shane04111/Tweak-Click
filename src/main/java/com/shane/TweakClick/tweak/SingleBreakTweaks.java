@@ -26,15 +26,11 @@ package com.shane.TweakClick.tweak;
 
 import com.shane.TweakClick.config.FeatureToggleExtended;
 
-public class OneBlockModeTweaks {
+public class SingleBreakTweaks {
     private static boolean limitReached = false;
 
     public static void onBlockDestroyed() {
         limitReached = true;
-    }
-
-    public static boolean isLimitReached() {
-        return limitReached;
     }
 
     public static boolean shouldBlockBreaking() {
@@ -42,10 +38,8 @@ public class OneBlockModeTweaks {
     }
 
     public static void update(boolean attackDown) {
-        if (!FeatureToggleExtended.SINGLE_BREAK.getBooleanValue()) {
+        if (!FeatureToggleExtended.SINGLE_BREAK.getBooleanValue() || !attackDown) {
             limitReached = false;
-            return;
         }
-        if (!attackDown) limitReached = false;
     }
 }
