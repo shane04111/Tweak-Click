@@ -48,6 +48,7 @@ public enum FeatureToggleExtended implements IHotkeyTogglable, IConfigNotifiable
     DIGGER_X("diggerX"),
     DIGGER_Z("diggerZ"),
     SINGLE_BREAK("singleBreak"),
+    BREAK_LIMIT("breakLimit"),
     NO_DIGGER("noDigger"),
     TOTAL_NO_DIGGER("totalNoDigger"),
     DISABLE_BREAK_BLOCK("disableBreakBlock"),

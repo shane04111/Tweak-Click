@@ -4,10 +4,10 @@
   "compatibilityLevel": "{{COMPATIBILITY_LEVEL}}",
   "client": [
     "feature.diggerFeature.MixinClientPlayerInteractionManager",
+    "feature.oneBlockMode.MixinMinecraftClient",
     "feature.onlyMoveHoldAttack.MixinMinecraftClient",
     "feature.removeBreakCooldown.MixinClientPlayerInteractionManager",
     "feature.useItemDoNotEat.MixinClientPlayerInteractionManager",
-    "feature.oneBlockMode.MixinMinecraftClient",
     "tweakeroo.MixinConfigGeneric",
     "tweakeroo.MixinConfigList",
     "tweakeroo.MixinConfigs",
@@ -16,5 +16,9 @@
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "mixins": [
+    "tweakeroo.MixinCallback",
+    "tweakeroo.MixinHotkeys"
+  ]
 }

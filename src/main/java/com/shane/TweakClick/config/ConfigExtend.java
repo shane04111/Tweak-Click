@@ -27,13 +27,19 @@ package com.shane.TweakClick.config;
 import com.google.common.collect.ImmutableList;
 import fi.dy.masa.malilib.config.IConfigBase;
 import fi.dy.masa.malilib.config.options.ConfigBoolean;
+import fi.dy.masa.malilib.config.options.ConfigInteger;
 
 public class ConfigExtend {
     public static final ConfigBoolean MOVEMENT_WILL_HOLD = Boolean("movementWillHold");
-    public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(MOVEMENT_WILL_HOLD);
+    public static final ConfigInteger BREAK_LIMIT_COUNT = Integer("breakLimitCount", 1, 0, 1024);
+    public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(MOVEMENT_WILL_HOLD, BREAK_LIMIT_COUNT);
 
     private static ConfigBoolean Boolean(String name) {
         return new ConfigBoolean(name, false, name + ".comment");
+    }
+
+    private static ConfigInteger Integer(String name, Integer defaultValue, Integer minValue, Integer maxValue) {
+        return new ConfigInteger(name, defaultValue, minValue, maxValue, false, name + ".comment");
     }
 }
 
